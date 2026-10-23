@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-Campaign Bulk Email Sender (HG, BC, SUP, Church)</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">4 Campaigns • 3 Gmail Accounts</span>
+          <h1>Bulk Email Campaign Studio</h1>
+        </div>
+        <nav class="tabs">
+          <button class="tab-btn active" data-tab="runner">
+            1. Run Campaign &amp; Excel Rows
+          </button>
+          <button class="tab-btn" data-tab="templates">
+            2. Customize Templates &amp; Highlights
+          </button>
+          <button class="tab-btn" data-tab="accounts">
+            3. Gmail Accounts &amp; Signatures (3)
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB 1: CAMPAIGN RUNNER -->
+      <section id="tab-runner" class="tab-panel active">
+        <div class="grid-2">
+          <!-- Step 1: Select Campaign & Upload Excel -->
+          <div class="card">
+            <div class="card-header">
+              <span class="step-num">Step 1</span>
+              <h2>Select Campaign &amp; Upload Excel File</h2>
+            </div>
+
+            <div class="form-group">
+              <label for="runnerCampaignSelect">Campaign Type</label>
+              <select id="runnerCampaignSelect">
+                <option value="HG">
+                  1. HG — HealthGrades (Multi-row Reviews per Doctor/Practice)
+                </option>
+                <option value="BC">
+                  2. BC — Blue Collar Marketing (Multi-row Reviews per Business)
+                </option>
+                <option value="SUP">
+                  3. SUP — Sports Up Marketing (Single Row per Contact)
+                </option>
+                <option value="CHURCH">
+                  4. Church — Blue Collar Church Outreach (Single Row per
+                  Church)
+                </option>
+              </select>
+              <small id="runnerSenderBadge" class="helper-badge"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="excelFileInput"
+                >Excel / CSV File (.xlsx, .xls, .csv)</label
+              >
+              <div class="file-upload-row">
+                <input
+                  type="file"
+                  id="excelFileInput"
+                  accept=".xlsx,.xls,.csv"
+                />
+                <button
+                  type="button"
+                  id="uploadExcelBtn"
+                  class="btn btn-primary"
+                >
+                  Load File
+                </button>
+              </div>
+              <div id="uploadedFileStatus" class="file-status">
+                No Excel file loaded yet.
+              </div>
+            </div>
+
+            <div class="form-group" id="sheetPickerGroup" style="display: none">
+              <label for="sheetSelect">Worksheet Tab</label>
+              <select id="sheetSelect"></select>
+            </div>
+          </div>
+
+          <!-- Step 2: Choose Exact Rows & Column Mapping -->
+          <div class="card">
+            <div class="card-header">
+              <span class="step-num">Step 2</span>
+              <h2>Select Excel Rows &amp; Generate Preview</h2>
+            </div>
+
+            <div class="row-inputs">
+              <div class="form-group">
+                <label for="startRowInput">From Excel Row #</label>
+                <input type="number" id="startRowInput" min="1" value="1" />
+              </div>
+              <div class="form-group">
+                <label for="endRowInput">To Excel Row #</label>
+                <input type="number" id="endRowInput" min="1" value="50" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="rangeSpecInput"
+                >Or Custom Row Ranges (optional, overrides above)</label
+              >
+              <input
+                type="text"
+                id="rangeSpecInput"
+                placeholder="e.g. 2-11, 22-31, 45"
+              />
+              <small class="hint"
+                >For HG &amp; BC, all rows belonging to the same email/business
+                inside your selected range are automatically grouped into 1
+                email with a numbered review list.</small
+              >
+            </div>
+
+            <details class="col-map-details">
+              <summary>
+                Quick Column Mapping Override (Excel Column Letters)
+              </summary>
+              <div id="runnerColMapContainer" class="col-map-grid"></div>
+            </details>
+
+            <div class="actions-row" style="margin-top: 14px">
+              <button
+                type="button"
+                id="generatePreviewBtn"
+                class="btn btn-accent btn-full"
+              >
+                Prepare &amp; Preview Emails from Selected Rows
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Preview Generated Emails & Send -->
+        <div class="card" style="margin-top: 20px">
+          <div class="card-header spread">
+            <div>
+              <span class="step-num">Step 3</span>
+              <h2>Prepared Emails Preview &amp; Bulk Dispatch</h2>
+            </div>
+            <div class="send-controls-bar">
+              <label class="inline-label">
+                Delay (sec):
+                <input
+                  type="number"
+                  id="delayMinInput"
+                  min="0"
+                  max="600"
+                  value="5"
+                  class="small-num"
+                />
+                to
+                <input
+                  type="number"
+                  id="delayMaxInput"
+                  min="0"
+                  max="600"
+                  value="10"
+                  class="small-num"
+                />
+              </label>
+              <label
+                class="inline-checkbox"
+                title="Uncheck if your Gmail web settings already auto-insert your signature when opening Drafts"
+              >
+                <input
+                  type="checkbox"
+                  id="includeSigInDraftsCheckbox"
+                  checked
+                />
+                Include App Signature in Drafts
+              </label>
+              <label
+                class="inline-checkbox"
+                title="Simulate sending without actually emailing recipients"
+              >
+                <input type="checkbox" id="dryRunCheckbox" />
+                Dry-Run Test Mode
+              </label>
+              <button
+                type="button"
+                id="pushDraftsBtn"
+                class="btn btn-primary"
+                disabled
+                title="100% Free Mailsuite Mode: Saves prepared emails into your Gmail Drafts folder so you can click Send in Gmail with Mailsuite tracking"
+              >
+                📥 Push to Gmail Drafts for Mailsuite (0)
+              </button>
+              <button
+                type="button"
+                id="sendSelectedBtn"
+                class="btn btn-success"
+                disabled
+                title="Send immediately in the background via Gmail SMTP"
+              >
+                🚀 Send Directly via SMTP (0)
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Send Progress Panel -->
+          <div id="sendProgressPanel" class="progress-panel hidden">
+            <div class="progress-top">
+              <div>
+                <strong id="progressStatusText">Sending...</strong>
+                <span id="progressCountsText" class="progress-counts"
+                  >0 / 0</span
+                >
+              </div>
+              <div class="progress-actions">
+                <button type="button" id="pauseJobBtn" class="btn btn-sm">
+                  Pause
+                </button>
+                <button
+                  type="button"
+                  id="resumeJobBtn"
+                  class="btn btn-sm hidden"
+                >
+                  Resume
+                </button>
+                <button
+                  type="button"
+                  id="cancelJobBtn"
+                  class="btn btn-sm btn-danger"
+                >
+                  Cancel
+                </button>
+                <button type="button" id="downloadLogBtn" class="btn btn-sm">
+                  Download Log CSV
+                </button>
+              </div>
+            </div>
+            <div class="progress-bar-outer">
+              <div
+                id="progressBarInner"
+                class="progress-bar-inner"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div id="sendLogsList" class="send-logs-list"></div>
+          </div>
+
+          <div id="previewSummaryBar" class="preview-summary">
+            Upload an Excel sheet and click
+            <strong>"Prepare &amp; Preview Emails"</strong> to inspect generated
+            emails before sending.
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="previewTable">
+              <thead>
+                <tr>
+                  <th style="width: 40px">
+                    <input type="checkbox" id="selectAllCheckbox" checked />
+                  </th>
+                  <th style="width: 120px">Excel Row(s)</th>
+                  <th>Recipient Email</th>
+                  <th>Business / Contact Name</th>
+                  <th style="width: 95px">Reviews</th>
+                  <th>Subject Line</th>
+                  <th style="width: 140px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="previewTableBody">
+                <tr>
+                  <td colspan="7" class="empty-cell">
+                    No emails prepared yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CUSTOMIZE TEMPLATES & HIGHLIGHTS -->
+      <section id="tab-templates" class="tab-panel">
+        <div class="card">
+          <div class="card-header spread">
+            <div>
+              <h2>
+                Customize Campaign Templates, Highlights &amp; Column Rules
+              </h2>
+              <p class="subtext">
+                Use the visual toolbar to highlight text in yellow, bold
+                phrases, add links, or use <code>[hl]...[/hl]</code> tags.
+              </p>
+            </div>
+            <div class="actions-row">
+              <button
+                type="button"
+                id="resetTemplatesBtn"
+                class="btn btn-outline"
+              >
+                Reset Default Templates
+              </button>
+              <button
+                type="button"
+                id="saveTemplateBtn"
+                class="btn btn-primary"
+              >
+                Save Template Changes
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 16px">
+            <div class="form-group">
+              <label for="editorCampaignSelect"
+                >Select Campaign Template to Edit</label
+              >
+              <select id="editorCampaignSelect">
+                <option value="HG">1. HG — HealthGrades Template</option>
+                <option value="BC">2. BC — Blue Collar Review Template</option>
+                <option value="SUP">
+                  3. SUP — Sports Up Marketing Template
+                </option>
+                <option value="CHURCH">
+                  4. Church — Blue Collar Church Template
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="editorAccountSelect"
+                >Sender Gmail Account for this Campaign</label
+              >
+              <select id="editorAccountSelect">
+                <option value="hg_account">HealthGrades Account (HG)</option>
+                <option value="bc_account">
+                  Blue Collar Account (Shared by BC &amp; Church)
+                </option>
+                <option value="sup_account">
+                  Sports Up Marketing Account (SUP)
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div
+            class="form-group"
+            id="firstNameToggleWrap"
+            style="display: none"
+          >
+            <label class="inline-checkbox">
+              <input type="checkbox" id="editorUseFirstNameOnly" />
+              Use First Name only in greeting (e.g., "Hi Tammy," instead of "Hi
+              Tammy Felegy,")
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="editorSubjectInput">Email Subject Line</label>
+            <input
+              type="text"
+              id="editorSubjectInput"
+              placeholder="Subject line with {{businessName}} or {{recipientName}}"
+            />
+          </div>
+
+          <div class="placeholder-chips">
+            <span>Insert Placeholder:</span>
+            <button
+              type="button"
+              class="chip-btn"
+              data-insert="{{businessName}}"
+            >
+              {{businessName}}
+            </button>
+            <button
+              type="button"
+              class="chip-btn"
+              data-insert="{{recipientName}}"
+            >
+              {{recipientName}}
+            </button>
+            <button type="button" class="chip-btn" data-insert="{{firstName}}">
+              {{firstName}}
+            </button>
+            <button
+              type="button"
+              class="chip-btn"
+              data-insert="{{reviewsList}}"
+            >
+              {{reviewsList}}
+            </button>
+            <button
+              type="button"
+              class="chip-btn"
+              data-insert="[hl]Highlighted text[/hl]"
+            >
+              [hl]Tag Highlight[/hl]
+            </button>
+          </div>
+
+          <!-- Rich Text Toolbar -->
+          <div class="rte-toolbar">
+            <button type="button" class="rte-btn" data-cmd="bold" title="Bold">
+              <strong>B</strong>
+            </button>
+            <button
+              type="button"
+              class="rte-btn"
+              data-cmd="italic"
+              title="Italic"
+            >
+              <em>I</em>
+            </button>
+            <button
+              type="button"
+              class="rte-btn"
+              data-cmd="underline"
+              title="Underline"
+            >
+              <u>U</u>
+            </button>
+            <span class="divider"></span>
+            <button
+              type="button"
+              class="rte-btn highlight-btn"
+              id="rteHighlightYellowBtn"
+              title="Highlight Selected Text Yellow"
+            >
+              🖍️ Highlight Yellow
+            </button>
+            <label class="color-picker-label" title="Custom Highlight Color">
+              Highlight Color:
+              <input
+                type="color"
+                id="rteHighlightColorPicker"
+                value="#fff2a8"
+              />
+            </label>
+            <button
+              type="button"
+              class="rte-btn"
+              id="rteClearHighlightBtn"
+              title="Remove Highlight"
+            >
+              Clear Highlight
+            </button>
+            <span class="divider"></span>
+            <button
+              type="button"
+              class="rte-btn"
+              id="rteInsertLinkBtn"
+              title="Insert or Edit Link"
+            >
+              🔗 Add/Edit Link
+            </button>
+            <button
+              type="button"
+              class="rte-btn"
+              data-cmd="insertUnorderedList"
+              title="Bullet List"
+            >
+              • Bullet List
+            </button>
+            <button
+              type="button"
+              class="rte-btn"
+              data-cmd="insertOrderedList"
+              title="Numbered List"
+            >
+              1. Numbered List
+            </button>
+            <span class="divider"></span>
+            <button type="button" class="rte-btn" id="toggleHtmlSourceBtn">
+              View / Edit Raw HTML &amp; Tags
+            </button>
+          </div>
+
+          <!-- Visual Editable Area -->
+          <div
+            id="editorVisualBox"
+            class="rte-editor"
+            contenteditable="true"
+          ></div>
+          <!-- Raw HTML Source Area -->
+          <textarea
+            id="editorSourceBox"
+            class="rte-source hidden"
+            rows="18"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- TAB 3: GMAIL ACCOUNTS & SIGNATURES -->
+      <section id="tab-accounts" class="tab-panel">
+        <div class="card">
+          <div class="card-header spread">
+            <div>
+              <h2>3 Sender Gmail Accounts &amp; Embedded Signatures</h2>
+              <p class="subtext">
+                Enter your Gmail address and 16-character Gmail App Password for
+                each account. Signatures below are automatically appended to
+                every outgoing email.
+              </p>
+            </div>
+            <button type="button" id="saveAccountsBtn" class="btn btn-primary">
+              Save All Accounts &amp; Signatures
+            </button>
+          </div>
+
+          <div id="accountsContainer" class="accounts-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal for Previewing / Editing a Single Prepared Email -->
+    <div id="emailModal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="modalTitle">Preview &amp; Customize Single Email</h3>
+          <button type="button" id="closeModalBtn" class="btn-close">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Recipient Email (To)</label>
+              <input type="text" id="modalToInput" />
+            </div>
+            <div class="form-group">
+              <label>Excel Row(s)</label>
+              <input type="text" id="modalRowsInput" disabled />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="modalSubjectInput" />
+          </div>
+          <div class="rte-toolbar modal-rte">
+            <button type="button" class="rte-btn" data-modal-cmd="bold">
+              <strong>B</strong>
+            </button>
+            <button type="button" class="rte-btn" data-modal-cmd="italic">
+              <em>I</em>
+            </button>
+            <button
+              type="button"
+              class="rte-btn highlight-btn"
+              id="modalHighlightBtn"
+            >
+              🖍️ Highlight Yellow
+            </button>
+            <button type="button" class="rte-btn" id="modalLinkBtn">
+              🔗 Link
+            </button>
+          </div>
+          <div
+            id="modalHtmlEditor"
+            class="rte-editor"
+            contenteditable="true"
+            style="min-height: 320px"
+          ></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="saveModalEmailBtn" class="btn btn-primary">
+            Apply Changes to This Email
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
