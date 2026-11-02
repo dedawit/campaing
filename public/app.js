@@ -754,6 +754,11 @@ function renderAccountsTab() {
     card.dataset.accId = acc.id;
     const currentWidth = acc.logoWidth || 165;
 
+    const publicUrlVal =
+      acc.logoDataUrl && /^https?:\/\//i.test(acc.logoDataUrl)
+        ? acc.logoDataUrl
+        : "";
+
     card.innerHTML = `
       <h3>${escapeText(acc.label)}</h3>
       <div class="form-group">
@@ -770,9 +775,13 @@ function renderAccountsTab() {
       </div>
 
       <div class="sig-image-controls">
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label style="font-size:12px;">Public Logo Image URL (https:// — Recommended so Gmail Drafts &amp; SMTP never break)</label>
+          <input type="text" class="sig-logo-url" value="${escapeText(publicUrlVal)}" placeholder="https://iili.io/..." />
+        </div>
         <div class="sig-image-row">
           <label class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">
-            🖼️ Upload Signature Logo Image
+            🖼️ Or Upload File
             <input type="file" class="sig-logo-file" accept="image/*" style="display:none;" />
           </label>
           <label class="inline-label" style="font-size:12px;">
@@ -786,7 +795,6 @@ function renderAccountsTab() {
             Remove Logo
           </button>
         </div>
-        <small class="hint">Upload your circular/company logo (PNG/JPG). It automatically embeds inline (CID) when sending emails and you can click the text on the right to edit name, role, or links.</small>
       </div>
 
       <div class="form-group" style="margin-top: 10px;">
@@ -800,6 +808,7 @@ function renderAccountsTab() {
     `;
 
     const sigEditor = card.querySelector(".sig-editor");
+    const urlInput = card.querySelector(".sig-logo-url");
     const fileInput = card.querySelector(".sig-logo-file");
     const widthInput = card.querySelector(".sig-logo-width");
 
@@ -808,6 +817,12 @@ function renderAccountsTab() {
       updateSignatureLogoInEditor(sigEditor, acc.logoDataUrl, currentWidth);
     }
 
+    urlInput.addEventListener("input", () => {
+      const val = urlInput.value.trim();
+      acc.logoDataUrl = val;
+      updateSignatureLogoInEditor(sigEditor, val, widthInput.value);
+    });
+
     fileInput.addEventListener("change", () => {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
@@ -815,6 +830,7 @@ function renderAccountsTab() {
       reader.onload = (ev) => {
         const dataUrl = ev.target.result;
         acc.logoDataUrl = dataUrl;
+        urlInput.value = "";
         updateSignatureLogoInEditor(sigEditor, dataUrl, widthInput.value);
         showToast(
           `Loaded signature image for ${acc.label}. Click "Save All Accounts & Signatures" to keep it.`,
@@ -850,6 +866,7 @@ function renderAccountsTab() {
 
     card.querySelector(".remove-sig-logo-btn").addEventListener("click", () => {
       acc.logoDataUrl = "";
+      urlInput.value = "";
       updateSignatureLogoInEditor(sigEditor, "", widthInput.value);
       fileInput.value = "";
       showToast("Removed logo image from signature.");
@@ -900,6 +917,10 @@ document
         appConfig.accounts[id].appPassword = card
           .querySelector(".acc-pass")
           .value.trim();
+        const typedUrl = card.querySelector(".sig-logo-url").value.trim();
+        if (typedUrl) {
+          appConfig.accounts[id].logoDataUrl = typedUrl;
+        }
         appConfig.accounts[id].logoWidth =
           parseInt(card.querySelector(".sig-logo-width").value, 10) || 165;
         appConfig.accounts[id].signatureHtml =

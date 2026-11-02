@@ -223,13 +223,13 @@ function resolveSignatureHtml(accountConfig) {
   let sig = accountConfig.signatureHtml || "";
   const logoData = accountConfig.logoDataUrl || "";
   const logoWidth = parseInt(accountConfig.logoWidth, 10) || 165;
-  if (logoData && !sig.includes("data:image/")) {
+  if (logoData) {
     if (/<img\b[^>]*class=["'][^"']*sig-logo-img[^"']*["'][^>]*>/i.test(sig)) {
       sig = sig.replace(
         /<img\b[^>]*class=["'][^"']*sig-logo-img[^"']*["'][^>]*>/i,
         `<img class="sig-logo-img" src="${logoData}" alt="Logo" width="${logoWidth}" style="display: block; width: ${logoWidth}px; height: auto; border: 0;" />`,
       );
-    } else {
+    } else if (!sig.includes(logoData)) {
       sig = `<div style="margin-top: 24px; font-family: Arial, sans-serif; font-size: 14px; color: #111;">
   <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
     <tr>
@@ -628,7 +628,7 @@ function ensureAccountLogoInjected(htmlString, account) {
       /<div class=["']email-signature-part["']>[\s\S]*?<\/div>\s*$/i,
       `<div class="email-signature-part">${applyCustomTags(latestSig)}</div>`,
     );
-  } else if (account.logoDataUrl && !html.includes("data:image/")) {
+  } else if (account.logoDataUrl) {
     const w = parseInt(account.logoWidth, 10) || 165;
     if (/<img\b[^>]*class=["'][^"']*sig-logo-img[^"']*["'][^>]*>/i.test(html)) {
       html = html.replace(

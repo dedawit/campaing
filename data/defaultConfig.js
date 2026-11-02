@@ -6,14 +6,14 @@ const defaultConfig = {
       senderName: "Alexander Miller",
       email: "alexander@healthgradessmartmarketing.com",
       appPassword: "",
-      logoDataUrl: "",
+      logoDataUrl: "https://iili.io/n4Mb9vn.png",
       logoWidth: 165,
       signatureHtml: `<div style="margin-top: 24px; font-family: Arial, sans-serif; font-size: 14px; color: #111;">
   <div style="margin-bottom: 6px;">--</div>
   <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
     <tr>
       <td style="padding-right: 18px; vertical-align: middle;">
-        <img class="sig-logo-img" src="" alt="Healthgrades Smart Marketing" width="165" style="display: none; width: 165px; height: auto; border: 0;" />
+        <img class="sig-logo-img" src="https://iili.io/n4Mb9vn.png" alt="Healthgrades Smart Marketing" width="165" style="display: block; width: 165px; height: auto; border: 0;" />
       </td>
       <td style="border-left: 2px solid #233858; padding-left: 22px; vertical-align: middle; font-family: Arial, sans-serif; color: #111; line-height: 1.45;">
         <div style="font-size: 16px; font-weight: 700;">Healthgrades Smart Marketing</div>
@@ -31,14 +31,14 @@ const defaultConfig = {
       senderName: "Oliver Brown",
       email: "oliver@blue-collar-marketing.com",
       appPassword: "",
-      logoDataUrl: "",
+      logoDataUrl: "https://iili.io/n4MbuZx.png",
       logoWidth: 165,
       signatureHtml: `<div style="margin-top: 24px; font-family: Arial, sans-serif; font-size: 14px; color: #111;">
   <div style="margin-bottom: 6px;">--</div>
   <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
     <tr>
       <td style="padding-right: 18px; vertical-align: middle;">
-        <img class="sig-logo-img" src="" alt="Blue Collar Marketing" width="165" style="display: none; width: 165px; height: auto; border: 0;" />
+        <img class="sig-logo-img" src="https://iili.io/n4MbuZx.png" alt="Blue Collar Marketing" width="165" style="display: block; width: 165px; height: auto; border: 0;" />
       </td>
       <td style="border-left: 2px solid #233858; padding-left: 22px; vertical-align: middle; font-family: Arial, sans-serif; color: #111; line-height: 1.45;">
         <div style="font-size: 16px; font-weight: 700; margin-bottom: 18px;">Oliver Brown</div>
@@ -52,17 +52,17 @@ const defaultConfig = {
     sup_account: {
       id: "sup_account",
       label: "Sports Up Marketing Account (SUP)",
-      senderName: "Sports Up Marketing",
-      email: "",
+      senderName: "Alexander Miller",
+      email: "alexander.sportsupmarketing@atlascorpinc.com",
       appPassword: "",
-      logoDataUrl: "",
+      logoDataUrl: "https://iili.io/n4MbNat.png",
       logoWidth: 165,
       signatureHtml: `<div style="margin-top: 24px; font-family: Arial, sans-serif; font-size: 14px; color: #111;">
   <div style="margin-bottom: 6px;">--</div>
   <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
     <tr>
       <td style="padding-right: 18px; vertical-align: middle;">
-        <img class="sig-logo-img" src="" alt="Sports Up Marketing" width="165" style="display: none; width: 165px; height: auto; border: 0;" />
+        <img class="sig-logo-img" src="https://iili.io/n4MbNat.png" alt="Sports Up Marketing" width="165" style="display: block; width: 165px; height: auto; border: 0;" />
       </td>
       <td style="border-left: 2px solid #233858; padding-left: 22px; vertical-align: middle; font-family: Arial, sans-serif; color: #111; line-height: 1.45;">
         <div style="font-size: 16px; font-weight: 700; margin-bottom: 10px;">Sports Up Marketing</div>
